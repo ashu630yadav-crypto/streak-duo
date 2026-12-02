@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Streak Duo — Two friends, daily progress</title>
+  <meta name="description" content="A daily habit tracker for two friends — tick tasks, build streaks, and compete together." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🔥</div>
+        <div class="brand-text">
+          <h1>Streak Duo</h1>
+          <p>Two friends. A little better every day.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="sync" id="sync" title="Auto-sync is on">
+          <span class="sync-dot"></span>
+          <span id="syncText">Connecting…</span>
+        </span>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Edit names" aria-label="Edit names">⚙️</button>
+      </div>
+    </header>
+
+    <section class="players" id="players" aria-label="Players' progress"></section>
+
+    <section class="card daybar">
+      <div class="day-nav">
+        <button class="icon-btn" id="prevDay" type="button" aria-label="Previous day">‹</button>
+        <div class="day-text">
+          <div class="day-label" id="dayLabel">Today</div>
+          <div class="day-sub" id="daySub">Mark today's progress</div>
+        </div>
+        <button class="icon-btn" id="nextDay" type="button" aria-label="Next day">›</button>
+      </div>
+      <div class="day-tools">
+        <input type="date" id="datePicker" class="date-picker" aria-label="Choose date" />
+        <button class="btn ghost small" id="todayBtn" type="button">Today</button>
+      </div>
+    </section>
+
+    <section class="card addbar">
+      <form id="addForm" autocomplete="off">
+        <label class="sr-only" for="taskEmoji">Emoji</label>
+        <select id="taskEmoji" class="emoji-select" aria-label="Task emoji"></select>
+        <label class="sr-only" for="taskTitle">New task</label>
+        <input id="taskTitle" class="task-input" type="text" maxlength="80" placeholder="New task… e.g. '30 min study'" required />
+        <button class="btn primary" id="addBtn" type="submit">＋ Add task</button>
+      </form>
+    </section>
+
+    <section class="card table-card">
+      <div class="table-head">
+        <div>
+          <h2 id="tableTitle">Today's tasks</h2>
+          <p class="table-sub" id="tableSub">Tick ✓ when done, cross ✗ when not.</p>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot done"></i> Done</span>
+          <span><i class="dot missed"></i> Missed</span>
+          <span><i class="dot none"></i> None</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="taskTable">
+          <thead>
+            <tr>
+              <th class="col-task">Task</th>
+              <th id="colMe" class="col-mark">You</th>
+              <th id="colFriend" class="col-mark">Friend</th>
+              <th class="col-week">Last 7 days</th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>
+          <div class="empty-emoji">🌱</div>
+          <h3>No tasks yet</h3>
+          <p>Add your first task above — like “Study” or “Book reading”.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card week-card">
+      <div class="table-head">
+        <div>
+          <h2>Weekly recap</h2>
+          <p class="table-sub">Last 7 days — who earned how many ticks.</p>
+        </div>
+        <div class="week-total" id="weekTotal"></div>
+      </div>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <footer class="footer">
+      <div class="share">
+        <span class="share-label">Share this link with your friend:</span>
+        <code id="shareUrl">…</code>
+        <button class="btn ghost tiny" id="copyBtn" type="button">Copy</button>
+      </div>
+      <div class="footer-actions">
+        <a class="btn ghost tiny" id="backupLink" href="/api/export" download>⬇ Backup</a>
+        <span class="foot-note">Data is saved in <code>data.json</code> on this computer.</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="nameDialog">
+    <form class="dialog-card" id="nameForm">
+      <h2>Edit names</h2>
+      <p class="dialog-sub">Set both names here.</p>
+      <label class="field">Your name
+        <input id="nameMe" type="text" maxlength="24" required />
+      </label>
+      <label class="field">Friend's name
+        <input id="nameFriend" type="text" maxlength="24" required />
+      </label>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form class="dialog-card" id="editForm">
+      <h2>Edit task</h2>
+      <div class="edit-row">
+        <label class="sr-only" for="editEmoji">Emoji</label>
+        <select id="editEmoji" class="emoji-select" aria-label="Task emoji"></select>
+        <label class="sr-only" for="editTitle">Task name</label>
+        <input id="editTitle" type="text" maxlength="80" required />
+      </div>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog">
+    <div class="dialog-card">
+      <h2>Delete task?</h2>
+      <p class="dialog-sub" id="confirmText">This task's entire history will also be deleted.</p>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>No</button>
+        <button class="btn danger" type="button" id="confirmDelete">Yes, delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
