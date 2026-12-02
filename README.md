@@ -77,8 +77,39 @@ If your friend is not on the same Wi-Fi, you can create a temporary public link.
 - There is **no login**. Anyone who has the link can view and edit the data,
   so only share it with your friend.
 - Your data still stays in `data.json` on this computer.
-- For a permanent address, you need a hosting account (for example Render,
-  Railway, or PythonAnywhere). Ask for help setting that up when you are ready.
+- For a permanent address, see the Render section below.
+
+---
+
+## Use it over the internet (permanent link) ✅
+
+**Live site: https://streak-duo.onrender.com**
+
+This copy of the project is deployed on [Render](https://render.com) as a free web
+service, so it opens from any device — a phone on mobile data, your friend's
+laptop, anywhere. It does not need your computer to be on.
+
+- **Code:** public GitHub repo `ashu630yadav-crypto/streak-duo`
+- **Data:** private GitHub repo `ashu630yadav-crypto/streak-duo-data`
+  (your `data.json` is stored there, so it survives restarts and redeploys)
+- **Region:** Singapore · **Plan:** Free
+- **Health check:** `/api/health`
+
+### How the hosted data works
+
+When the `STREAK_DATA_REPO` and `STREAK_GITHUB_TOKEN` environment variables are
+set, the server reads and writes `data.json` in the private GitHub repository
+instead of only the local filesystem. Without those variables the app behaves
+exactly as it does locally — same code, same `data.json`.
+
+### Redeploying
+
+Push a change to the `main` branch of `streak-duo` and Render redeploys
+automatically. Env vars are set in the Render dashboard under *Environment*.
+
+> **Note:** Render free services spin down after ~15 minutes of inactivity, so the
+> first request after idle can take up to about a minute. There is **no login** —
+> anyone with the link can view and edit the data, so only share it with your friend.
 
 ---
 
@@ -116,6 +147,8 @@ streak-duo/
 ├── Start Streak Duo.bat     # double-click local launcher
 ├── Start Public Link.bat    # double-click temporary public link
 ├── data.json                # your data (created automatically)
+├── requirements.txt         # empty — Render runs pip install -r on it
+├── render.yaml              # Render blueprint (free, Singapore)
 ├── README.md
 └── public/
     ├── index.html
